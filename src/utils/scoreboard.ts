@@ -2,15 +2,10 @@ import Phaser from "phaser";
 import { UI } from "../config/constants";
 
 export default class Scoreboard {
-    private scene: Phaser.Scene;
-    private total: number;
-    private time: number;
-    private texts: any;
     private correct: number = 0;
     private readonly bagIcons: Phaser.GameObjects.Image[] = [];
     private timerText: Phaser.GameObjects.Text;
     private timeLeft: number;
-    private bg: Phaser.GameObjects.Rectangle;
     private timerLabelTemplate: string;
 
     constructor(
@@ -19,10 +14,7 @@ export default class Scoreboard {
         timeLeft: number,
         texts?: { dialogSequence?: Record<string, string> }
     ) {
-        this.scene = scene;
-        this.total = odpadkyCount;
         this.timeLeft = timeLeft;
-        this.texts = texts;
 
         // Lokalizovaná šablona pro časovač
         this.timerLabelTemplate =
@@ -44,7 +36,7 @@ export default class Scoreboard {
         const boxY = 28;
 
         // Tmavý průhledný box pod scoreboard
-        this.bg = scene.add.rectangle(
+        scene.add.rectangle(
             boxX,
             boxY,
             boxWidth,

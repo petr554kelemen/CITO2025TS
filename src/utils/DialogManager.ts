@@ -5,12 +5,10 @@ export default class DialogManager {
   private scene: Phaser.Scene;                           // odkaz na aktuální scénu (abychom mohli přidávat GameObjects)
   private texts: { [key: string]: string };              // slovník lokalizovaných textů (dialogSequence)
   private bubbleContainer: Phaser.GameObjects.Container | null; // kontejner, ve kterém držím pozadí + text bubliny
-  private isVisible: boolean;                            // příznak, jestli je bublina právě zobrazená
   private followTarget?: Phaser.GameObjects.Sprite;      // Sprite, který bublina (bubbleContainer) „sleduje“
   private readonly BASE_DISPLAY_TIME_PER_CHAR = 40;      // ms na znak
   private readonly MIN_DISPLAY_TIME = 2000;              // Minimální doba zobrazení (2 sekundy)
   private lastOffsetY: number = 0;                       // Poslední použitý offsetY pro pozicování bubliny
-  private dialogText?: Phaser.GameObjects.Text;          // Textový objekt pro zobrazení dialogu
 
   /**
    * Vytvoří nového správce dialogů pro danou scénu a lokalizované texty.
@@ -22,7 +20,6 @@ export default class DialogManager {
     // Z JSONu (předaného z MainMenu/Intro) beru pole dialogSequence:
     this.texts = texts.dialogSequence || {};
     this.bubbleContainer = null;
-    this.isVisible = false;
   }
 
   /**
@@ -224,7 +221,6 @@ export default class DialogManager {
     );
 
     this.bubbleContainer = this.scene.add.container(0, 0, [bg, content]);
-    this.isVisible = true;
 
     if (target) {
       this.followTarget = target;
@@ -274,7 +270,6 @@ export default class DialogManager {
     if (this.bubbleContainer) {
       this.bubbleContainer.destroy();    // smaže container i s obsahem (bg + text)
       this.bubbleContainer = null;
-      this.isVisible = false;
       this.followTarget = undefined;
     }
   }
@@ -309,10 +304,8 @@ export default class DialogManager {
         const spriteBounds = this.followTarget.getBounds();
         const centerX = spriteBounds.centerX;
         const topY = spriteBounds.top;
-        const arrowHeight = 10;
         const containerBounds = this.bubbleContainer.getBounds();
         const actualBubbleWidth = containerBounds.width;
-        const actualBubbleHeight = containerBounds.height - arrowHeight;
 
         const offsetY = this.lastOffsetY ?? 0; // <-- použij uložený offset
         this.bubbleContainer.setPosition(
