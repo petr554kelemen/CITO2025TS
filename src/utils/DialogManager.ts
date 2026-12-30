@@ -220,7 +220,7 @@ export default class DialogManager {
       bubbleWidth / 2, bubbleHeight + arrowHeight
     );
 
-    this.bubbleContainer = this.scene.add.container(0, 0, [bg, content]);
+    this.bubbleContainer = this.scene.add.container(0, 0, [bg, content]).setDepth(2600);
 
     if (target) {
       this.followTarget = target;

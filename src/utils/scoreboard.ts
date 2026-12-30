@@ -1,5 +1,4 @@
 import Phaser from "phaser";
-import { UI } from "../config/constants";
 
 export default class Scoreboard {
     private correct: number = 0;
@@ -89,11 +88,7 @@ export default class Scoreboard {
     }
 
     public setTime(timeLeft: number): void {
-        if (timeLeft === 0) {
-            this.timeLeft = UI.SCOREBOARD.TIMER_END;
-        } else {
-            this.timeLeft = Math.max(0, timeLeft);
-        }
+        this.timeLeft = Math.max(0, timeLeft);
         let color = '#7CFC00';
         if (this.timeLeft <= 10) {
             color = '#FF3333'; // červená

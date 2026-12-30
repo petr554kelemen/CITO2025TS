@@ -4,7 +4,6 @@ export interface CameraControlOptions {
     enableFullscreen?: boolean;
     enableDragY?: boolean;
     iosZoom?: number;
-    infoTextIOS?: string;
 }
 
 export default class CameraControlManager {
@@ -20,7 +19,7 @@ export default class CameraControlManager {
     }
 
     private init() {
-        const { enableFullscreen = true, enableDragY = true, iosZoom = 0.95, infoTextIOS } = this.options;
+        const { enableFullscreen = true, enableDragY = true, iosZoom = 0.95 } = this.options;
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 
         // Vylepšená podpora pro iOS - místo zmenšování použijeme smart scaling
@@ -36,34 +35,6 @@ export default class CameraControlManager {
                 camera.scrollY = -(viewHeight - sceneHeight) / 2;
             } else {
                 camera.scrollY = 0;
-            }
-
-            // Pozitivní zpráva místo negativní
-            if (infoTextIOS) {
-                const infoText = this.scene.add.text(
-                    this.scene.scale.width / 2,
-                    24,
-                    infoTextIOS,
-                    {
-                        fontSize: '16px',
-                        color: '#fff',
-                        backgroundColor: 'rgba(0,100,200,0.8)', // Změna na pozitivní modrou
-                        padding: { left: 12, right: 12, top: 6, bottom: 6 },
-                        align: 'center'
-                    }
-                ).setOrigin(0.5, 0).setDepth(2000);
-
-                // Auto-hide po 5 sekundách
-                this.scene.time.delayedCall(5000, () => {
-                    if (infoText?.active) {
-                        this.scene.tweens.add({
-                            targets: infoText,
-                            alpha: 0,
-                            duration: 1000,
-                            onComplete: () => infoText.destroy()
-                        });
-                    }
-                });
             }
 
             // Vylepšené zoom ovládání pro iOS
@@ -186,7 +157,7 @@ export default class CameraControlManager {
     private positionUI() {
         if (this.fsBtn) {
             const pad = 32;
-            const { width } = this.scene.scale.displaySize;
+            const { width } = this.scene.scale; // herní souřadnice, ne CSS pixely
             this.fsBtn.setOrigin(1, .5);
             this.fsBtn.setPosition(width - pad, pad);
         }

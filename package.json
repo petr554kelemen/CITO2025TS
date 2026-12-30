@@ -12,6 +12,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/barrio": "^6.0.1",
+    "@fontsource/kings": "^6.0.1",
+    "@fontsource/merienda": "^6.0.1",
+    "@fontsource/roboto": "^6.0.1",
     "phaser": "^3.90.0"
   },
   "devDependencies": {

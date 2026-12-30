@@ -26,8 +26,7 @@ export default class GameOver extends Phaser.Scene {
         this.cameraControl = new CameraControlManager(this, {
             enableFullscreen: true,
             enableDragY: false,
-            iosZoom: 0.95,
-            infoTextIOS: "🏆 Gratulujeme k dokončení hry!"
+            iosZoom: 0.95
         });
 
         if (DEBUG_MODE) {
@@ -83,10 +82,10 @@ export default class GameOver extends Phaser.Scene {
 
         const playAgainText = this.add.text(
             this.scale.width / 2,
-            this.scale.height - 60,
+            this.scale.height - 55,
             playAgainLabel,
             {
-                fontFamily: COORDINATE.FONT_FAMILY,
+                fontFamily: "Arial, sans-serif",
                 fontSize: "18px",
                 fill: "#1976d2",
                 align: "center",
@@ -116,7 +115,7 @@ export default class GameOver extends Phaser.Scene {
 
         const copyBtn = this.add.text(
             this.scale.width / 2,
-            this.scale.height - 60,
+            this.scale.height - 90,
             copyLabel,
             {
                 fontFamily: "Arial, sans-serif",
@@ -171,6 +170,7 @@ export default class GameOver extends Phaser.Scene {
                 }
                 prst.setVisible(false);
                 copyBtn.setVisible(true); // zobraz tlačítko pro kopírování
+                playAgainText.setVisible(true);
             }
         });
 

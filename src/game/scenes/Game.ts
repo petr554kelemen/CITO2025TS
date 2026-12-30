@@ -82,22 +82,17 @@ export default class Game extends Phaser.Scene {
         this.createPytel(gameWidth, gameHeight);
         this.createOdpadky();
 
-        // Nastav maximální povolený čas (např. 1 hodina = 3600 sekund)
-        const MAX_TIME = 3600; // 1 hodina v sekundách
-
-        // Ověř, že časovač není nesmyslně vysoký
-        if (this.timeLeft > MAX_TIME) {
-            console.warn(`Zadaný časovač (${this.timeLeft}s) je příliš vysoký, nastavuji na ${MAX_TIME}s.`);
-            this.timeLeft = MAX_TIME;
-        }
+        // Scéna se při restartu používá znovu, stav je nutné vynulovat
+        this.timeLeft = UI.SCOREBOARD.TIMER_END;
+        this.timerEvent = undefined;
+        this.quizCleanup = null;
 
         this.scoreboard = new Scoreboard(this, this.odpadky.length, this.timeLeft, this.texts);
         this.dialog = new DialogManager(this, this.texts);
         const language = (this as any).data?.language ?? this.texts.language ?? 'cs';
         this.quiz = new Quiz(language);
 
-        // Reset časovače a skóre
-        this.timeLeft = UI.SCOREBOARD.TIMER_END;
+        // Reset skóre
         this.scoreboard.reset?.();
         this.quiz?.reset?.();
         this.lastGameSuccess = false;
@@ -198,8 +193,7 @@ export default class Game extends Phaser.Scene {
         this.cameraControl = new CameraControlManager(this, {
             enableFullscreen: true,
             enableDragY: false, // Vypnuto - nepotřebujeme s dobře vycentrovanou scénou
-            iosZoom: 0.95,
-            infoTextIOS: "🎯 Použijte zoom tlačítka pro přizpůsobení zobrazení."
+            iosZoom: 0.95
         });
 
         // Spusť asynchronní inicializaci (načtení otázek, dialogy, handlery)
@@ -392,9 +386,6 @@ export default class Game extends Phaser.Scene {
     private quizForOdpadek(odpadek: Odpadek | undefined, onComplete: () => void) {
 
         if (!odpadek) return;
-        // 1: Zjisti, jaký typ hledáš
-        console.log('Hledám otázku pro typ:', odpadek.typ);
-
         if (this.quizActive) return;
 
         this.quizActive = true;
@@ -404,13 +395,7 @@ export default class Game extends Phaser.Scene {
             }
         });
 
-        // 2: Vypiš všechny typy, které jsou v otázkách
-        console.log('Typy v otázkách:', this.quiz ? (this.quiz as any).questions?.map((q: any) => q.type) : 'quiz nenastaven');
-
         const question = this.quiz.getQuestionForType(odpadek.typ);
-
-        // 3: Vypiš, co metoda vrátila
-        console.log('Výsledek getQuestionForType:', question);
 
         if (!question) {
             this.quizActive = false;
@@ -540,24 +525,8 @@ export default class Game extends Phaser.Scene {
 
                 const zbyva = this.odpadky.some(o => o.sprite && !o.inPytel);
                 if (!zbyva) {
-                    this.stopTimer();
                     this.pytel.setTexture('plnyPytel');
-
-                    const correct = this.scoreboard.getCorrectCount?.() ?? 0;
-                    if (this.timeLeft <= 0) {
-                        this.dialog.showDialog("finalFailTime");
-                        this.lastGameSuccess = false;
-                        this.endGame();
-                    } else if (correct < 8) {
-                        this.dialog.showDialog("finalFailScore");
-                        this.lastGameSuccess = false;
-                        this.endGame();
-                    } else {
-                        // ÚSPĚCH: NEZOBRAZUJ dialog, ale pouze klikací pergamen!
-                        this.lastGameSuccess = true;
-                        this.showPergamenAndTransition();
-                        // this.endGame() už není potřeba, protože showPergamenAndTransition volá showFinalScene
-                    }
+                    this.endGame();
                 }
             });
 
@@ -621,6 +590,9 @@ export default class Game extends Phaser.Scene {
         if (this.gameEnded) return;  // Opravená syntaxe s oběma závorkami
         this.gameEnded = true;
 
+        this.stopTimer();
+        this.quizCleanup?.();
+
         // Znepřístupni odpadky a kvíz
         this.canPlay = false;
         this.quizActive = false;
@@ -654,11 +626,11 @@ export default class Game extends Phaser.Scene {
 
         // Pergamen začíná mimo obrazovku nahoře
         const pergamenStartY = -200;
-        const pergamenTargetY = this.scale.height / 2;
+        const pergamenTargetY = this.scale.height * 0.15;
 
         const pergamen = this.add.image(this.scale.width / 2, pergamenStartY, 'Pergamen')
             .setDepth(2000)
-            .setScale(.8)
+            .setScale(.45)
             .setInteractive({ cursor: 'pointer' });
 
         // Tween: pergamen sjede dolů na cílovou pozici
@@ -693,7 +665,7 @@ export default class Game extends Phaser.Scene {
         this.failScreenObjects = [];
 
         // Použití správného klíče s informací o možnosti opakování hry
-        const failKey = "finalFail"; // Nový klíč, který obsahuje text o opakování
+        const failKey = this.timeLeft <= 0 ? "finalFailTime" : "finalFailScore";
         this.dialog.showDialog(failKey);
 
         // Vytvoř neviditelné tlačítko přes celou obrazovku pro zachycení kliknutí
@@ -733,6 +705,7 @@ export default class Game extends Phaser.Scene {
         this.cameras.main.fadeOut(1000, 0, 0, 0);
         this.cameras.main.once('camerafadeoutcomplete', () => {
             this.scene.start('GameOver', {
+                texts: this.texts,
                 score: this.scoreboard.getCorrectCount?.() ?? 0,
                 timeLeft: this.timeLeft,
                 success: this.lastGameSuccess ?? false

@@ -85,8 +85,7 @@ export default class Intro extends Phaser.Scene {
         this.cameraControl = new CameraControlManager(this, {
             enableFullscreen: true,
             enableDragY: false, // Vypnuto - nepotřebujeme s dobře vycentrovanou scénou
-            iosZoom: 0.95,
-            infoTextIOS: "📱 Hra je optimalizována pro mobilní zařízení!"
+            iosZoom: 0.95
         });
 
         if (DEBUG_MODE) {

@@ -8,12 +8,6 @@ import ResponsiveManager from '../../utils/ResponsiveManager';
 import { DEBUG_MODE } from '../../config/constants';
 /* END-USER-IMPORTS */
 
-declare global {
-    interface Window {
-        WebFont: any;
-    }
-}
-
 export default class Preloader extends Phaser.Scene {
 
     constructor() {
@@ -72,12 +66,6 @@ export default class Preloader extends Phaser.Scene {
         this.load.json('lang-cs', 'assets/locales/cs.json');
         this.load.json('lang-en', 'assets/locales/en.json');
         this.load.json('lang-pl', 'assets/locales/pl.json');
-
-        // 1) Načtení WebFont Loaderu
-        this.load.script(
-            'webfont',
-            'https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js'
-        );
     }
 
     create() {
@@ -140,72 +128,66 @@ export default class Preloader extends Phaser.Scene {
         if (navigator.language.startsWith('en')) lang = 'en';
         if (navigator.language.startsWith('pl')) lang = 'pl';
 
-        // Počkej na načtení fontů a pak zobraz info
-        window.WebFont.load({
-            google: {
-                families: [
-                    'Roboto:700',
-                    'Single Day:400',
-                    'DynaPuff:600',
-                    'Barrio:400',
-                    'WDXL Lubrifont TC:400',
-                    'Kings:400',
-                    'Merienda:400'
-                ]
-            },
-            active: () => {
-                this.cameras.main.setBackgroundColor('#1a4a2e'); // Tmavě zelená místo modré
+        const showDeviceInfo = () => {
+            this.cameras.main.setBackgroundColor('#1a4a2e'); // Tmavě zelená místo modré
 
-                const posY = this.scale.height * 0.65;
-                let infoTextObj: Phaser.GameObjects.Text | null = null;
+            const posY = this.scale.height * 0.65;
+            let infoTextObj: Phaser.GameObjects.Text | null = null;
 
-                // Funkce pro zobrazení textu
-                const showInfo = (text: string) => {
-                    if (infoTextObj) infoTextObj.destroy();
-                    infoTextObj = this.add.text(this.scale.width / 2, posY, text, {
-                        fontFamily: 'Roboto, Arial, sans-serif',
-                        fontSize: '22px',
-                        color: '#fff',
-                        backgroundColor: '#222',
-                        padding: { left: 16, right: 16, top: 12, bottom: 12 },
-                        align: 'center',
-                        wordWrap: { width: this.scale.width * 0.8 }
-                    }).setOrigin(0.5);
-                };
+            // Funkce pro zobrazení textu
+            const showInfo = (text: string) => {
+                if (infoTextObj) infoTextObj.destroy();
+                infoTextObj = this.add.text(this.scale.width / 2, posY, text, {
+                    fontFamily: 'Roboto, Arial, sans-serif',
+                    fontSize: '22px',
+                    color: '#fff',
+                    backgroundColor: '#222',
+                    padding: { left: 16, right: 16, top: 12, bottom: 12 },
+                    align: 'center',
+                    wordWrap: { width: this.scale.width * 0.8 }
+                }).setOrigin(0.5);
+            };
 
-                if (device === 'iOS') {
-                    // Střídej jazykové varianty po 3s, ale umožni pokračovat kliknutím
-                    const langs: Lang[] = ['cs', 'en', 'pl'];
-                    let idx = 0;
-                    let languageTimer: Phaser.Time.TimerEvent;
-                    
-                    showInfo(infoTexts[langs[idx]].iOS + '\n\n👆 Klikni pro pokračování');
-                    
-                    // Přidej možnost kliknout a pokračovat
-                    this.input.once('pointerdown', () => {
-                        if (languageTimer) languageTimer.destroy();
-                        this.scene.start('MainMenu', { texts: this.cache.json.get(`lang-${lang}`), language: lang });
-                    });
-                    
-                    // Střídání jazyků každé 3 sekundy
-                    languageTimer = this.time.addEvent({
-                        delay: 3000,
-                        loop: true,
-                        callback: () => {
-                            idx = (idx + 1) % langs.length;
-                            showInfo(infoTexts[langs[idx]].iOS + '\n\n👆 Klikni pro pokračování');
-                        }
-                    });
-                } else {
-                    // Zobrazit pouze text pro detekovaný jazyk a zařízení
-                    showInfo(infoTexts[lang][device]);
-                    // Po krátké prodlevě pokračovat do MainMenu
-                    this.time.delayedCall(1500, () => {
-                        this.scene.start('MainMenu', { texts: this.cache.json.get(`lang-${lang}`), language: lang });
-                    });
-                }
+            if (device === 'iOS') {
+                // Střídej jazykové varianty po 3s, ale umožni pokračovat kliknutím
+                const langs: Lang[] = ['cs', 'en', 'pl'];
+                let idx = 0;
+                let languageTimer: Phaser.Time.TimerEvent;
+                
+                showInfo(infoTexts[langs[idx]].iOS + '\n\n👆 Klikni pro pokračování');
+                
+                // Přidej možnost kliknout a pokračovat
+                this.input.once('pointerdown', () => {
+                    if (languageTimer) languageTimer.destroy();
+                    this.scene.start('MainMenu', { texts: this.cache.json.get(`lang-${lang}`), language: lang });
+                });
+                
+                // Střídání jazyků každé 3 sekundy
+                languageTimer = this.time.addEvent({
+                    delay: 3000,
+                    loop: true,
+                    callback: () => {
+                        idx = (idx + 1) % langs.length;
+                        showInfo(infoTexts[langs[idx]].iOS + '\n\n👆 Klikni pro pokračování');
+                    }
+                });
+            } else {
+                // Zobrazit pouze text pro detekovaný jazyk a zařízení
+                showInfo(infoTexts[lang][device]);
+                // Po krátké prodlevě pokračovat do MainMenu
+                this.time.delayedCall(1500, () => {
+                    this.scene.start('MainMenu', { texts: this.cache.json.get(`lang-${lang}`), language: lang });
+                });
             }
-        });
+        };
+
+        // Písma jsou součástí hry. Když se nenačtou do 3 s, pokračuje se s náhradním.
+        const fonts = ['400 16px Barrio', '400 16px Merienda', '400 16px Kings', '700 16px Roboto'];
+        const sample = 'Aa ěščřžů łąę';
+        Promise.race([
+            Promise.all(fonts.map(font => document.fonts.load(font, sample))),
+            new Promise(resolve => window.setTimeout(resolve, 3000))
+        ]).catch(() => {}).then(showDeviceInfo);
     }
 }
 

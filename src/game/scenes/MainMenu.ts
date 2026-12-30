@@ -42,8 +42,7 @@ export default class MainMenu extends Phaser.Scene {
         this.cameraControl = new CameraControlManager(this, {
             enableFullscreen: true,
             enableDragY: true,
-            iosZoom: 0.95,
-            infoTextIOS: "🎮 Hra je optimalizována pro všechna zařízení! Použijte zoom tlačítka pro přizpůsobení."
+            iosZoom: 0.95
         });
         
         if (DEBUG_MODE) {
@@ -230,6 +229,8 @@ export default class MainMenu extends Phaser.Scene {
             this.scene.restart();
             return;
         }
-        this.scene.start('Intro', { texts, language: lang });
+        // Kdo už hru vyhrál, dostane se rovnou k souřadnicím
+        const next = localStorage.getItem('CITO2025_FINISHED') ? 'GameOver' : 'Intro';
+        this.scene.start(next, { texts, language: lang });
     }
 }
