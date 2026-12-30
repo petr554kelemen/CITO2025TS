@@ -1,23 +1,33 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-node_modules
-dist
-dist-ssr
+# závislosti a sestavení
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+.parcel-cache/
+
+# Netlify (místní stav CLI)
+.netlify/
+
+# tajné a místní nastavení
+.env
+.env.*
 *.local
 
-# Editor directories and files
+# logy
+logs/
+*.log
+
+# editor a systém
 .vscode/*
 !.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
+!.vscode/launch.json
+.idea/
 *.sw?
+*.suo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# kolizní kopie z Dropboxu
+*conflicted copy*
+*Selective Sync Conflict*
